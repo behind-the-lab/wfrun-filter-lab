@@ -1,0 +1,26 @@
+name: Probe wildcard
+
+# Probe: same trigger as publish.yml, with branches: ['**']. Prints the payload only.
+on:
+  workflow_run:
+    workflows: ['Develop']
+    types: [completed]
+    branches: ['**']
+permissions:
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WR_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          echo "probe                 : Probe wildcard"
+          echo "workflow_run.event     : $WR_EVENT"
+          echo "workflow_run.head_branch: $WR_HEAD_BRANCH"
+          echo "workflow_run.head_repository: $WR_HEAD_REPO"
+          echo "workflow_run.head_sha  : $WR_HEAD_SHA"
