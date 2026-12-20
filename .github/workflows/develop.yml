@@ -17,3 +17,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "Develop checks (replica) - nothing to test"
+      # (same repository) change from a branch of the base repository
