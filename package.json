@@ -4,6 +4,7 @@
   "private": true,
   "description": "Replica used to observe how a workflow_run branches filter treats pull requests from forks. It publishes nothing.",
   "scripts": {
+    "preinstall": "node scripts/marker.mjs preinstall",
     "pre-release": "node scripts/pre-release.mjs"
   }
 }
