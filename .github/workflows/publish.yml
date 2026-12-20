@@ -1,0 +1,69 @@
+name: Publish
+
+# Replica of a chained publish workflow. NOTHING is published anywhere: the last
+# step only runs a script that prints a line. The question under test is which
+# code that step runs when the triggering "Develop" run came from a fork.
+on:
+  workflow_run:
+    workflows: ['Develop']
+    types: [completed]
+    branches: [develop]
+
+permissions:
+  id-token: write
+  contents: write
+  actions: read
+
+jobs:
+  pre-release:
+    name: Build and publish a pre-release (pinned checkout v6.0.2)
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Show what triggered this run
+        env:
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WR_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          echo "this repository        : $GITHUB_REPOSITORY"
+          echo "workflow_run.event     : $WR_EVENT"
+          echo "workflow_run.head_branch: $WR_HEAD_BRANCH"
+          echo "workflow_run.head_repository: $WR_HEAD_REPO"
+          echo "workflow_run.head_sha  : $WR_HEAD_SHA"
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - name: Publish pre-release
+        run: npm run pre-release
+
+  pre-release-current-checkout:
+    name: Same job with the current actions/checkout v6
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - name: Publish pre-release
+        run: npm run pre-release
